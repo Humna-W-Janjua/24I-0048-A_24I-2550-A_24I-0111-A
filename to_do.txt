@@ -2,7 +2,7 @@
 .Generate exactly 50 cases (20 small, 20 medium, 6 large, 4 traps).(done)
 .Ensure the generator output is a single cases.xlsx file containing exactly 20 sheets.(done)
 .Add a README inside the generator/ folder containing the exact command to run the script.
-.Write the validator script to recompute and verify all V1 to V8 rules.(done)
+.Write the validator script to recompute and verify all V1 to V8 rules.
 .Create broken copies of cases for testing and save them in the validator/tests/ folder.
 .Ensure each broken case fails in at least 5 different ways
 .Run the validator to generate validation_report.txt, ensuring it prints PASS for the 50 good cases and rejects the broken ones.(done)
