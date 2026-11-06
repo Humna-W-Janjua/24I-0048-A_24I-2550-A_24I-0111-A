@@ -9,5 +9,5 @@
 .Write the approach note (as approach.md, Word, or PDF) covering story-to-numbers, planted objects, traps, and hardest decisions
 .Include a work division table on page 2 of proposal.pdf detailing each member's contributions
 .Create members.txt , enter names of members (done)
-.Create repository.txt , link of this repo
+.Create repository.txt , link of this repo (done)
 .naming= RollNoSection1_RollNoSection2_RollNoSection3.zip
