@@ -5,7 +5,7 @@ from src.validator import compare_ratios_exact, verify_knapsack_invariant
 def knapsack_dp(crates: list, capacity: int) -> dict:
     """
     Primary Algorithm (Module A): 0/1 Knapsack DP in O(n * W) time.
-    Uses an integer bitmask per capacity state to reconstruct the exact subset.
+    Uses a compact bytearray row per item to reconstruct the exact subset cleanly.
     """
     W = int(capacity)
     if W <= 0 or not crates:
@@ -17,12 +17,11 @@ def knapsack_dp(crates: list, capacity: int) -> dict:
             "prep_ops": 0,
         }
 
-    # Sort by crate_id ascending for deterministic tie-breaking
     ordered = sorted(crates, key=lambda c: int(c["crate_id"]))
     n = len(ordered)
 
     dp = [0] * (W + 1)
-    masks = [0] * (W + 1)
+    keep = [bytearray(W + 1) for _ in range(n)]
 
     items_examined = 0
     table_cells = 0
@@ -33,21 +32,26 @@ def knapsack_dp(crates: list, capacity: int) -> dict:
         items_examined += 1
         if w > W or v <= 0:
             continue
-        bit = 1 << idx
+        row = keep[idx]
         for cap in range(W, w - 1, -1):
             table_cells += 1
             cand = dp[cap - w] + v
             if cand > dp[cap]:
                 dp[cap] = cand
-                masks[cap] = masks[cap - w] | bit
+                row[cap] = 1
 
     best_cap = 0
     for cap in range(1, W + 1):
         if dp[cap] > dp[best_cap]:
             best_cap = cap
 
-    chosen_mask = masks[best_cap]
-    chosen = [ordered[i] for i in range(n) if (chosen_mask >> i) & 1]
+    chosen = []
+    rem = best_cap
+    for idx in range(n - 1, -1, -1):
+        if keep[idx][rem]:
+            chosen.append(ordered[idx])
+            rem -= int(ordered[idx]["weight"])
+    chosen.reverse()
     verify_knapsack_invariant(chosen, W)
 
     return {

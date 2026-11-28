@@ -76,8 +76,12 @@ def kruskal_mst_reachable(
         return {"mst_edges": [], "total_cable_cost": 0, "reachable_count": 0, "ops": 0, "prep_ops": 0}
 
     sorted_roads = sorted(
-        induced_roads, key=lambda r: (int(r["cable"]), int(r.get("road_no", r.get("road_id", 0))))
-    )
+      induced_roads,
+      key=lambda r: (
+          int(r.get("cable", r.get("cable_cost", 0))),
+          int(r.get("road_no", r.get("road_id", 0))),
+      ),
+  )
     uf = _UnionFind(sorted(reachable))
     mst_edges = []
     total_cost = 0
@@ -88,7 +92,7 @@ def kruskal_mst_reachable(
         u, v = int(r["u"]), int(r["v"])
         if uf.union(u, v):
             mst_edges.append(r)
-            total_cost += int(r["cable"])
+            total_cost += int(r.get("cable", r.get("cable_cost", 0)))
             if len(mst_edges) == len(reachable) - 1:
                 break
 
@@ -116,7 +120,7 @@ def prim_mst_reachable(
     adj = {u: [] for u in reachable}
     for r in induced_roads:
         u, v = int(r["u"]), int(r["v"])
-        c = int(r["cable"])
+        c = int(r.get("cable", r.get("cable_cost", 0)))
         r_no = int(r.get("road_no", r.get("road_id", 0)))
         adj[u].append((c, r_no, v, r))
         adj[v].append((c, r_no, u, r))

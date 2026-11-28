@@ -79,3 +79,29 @@
   - `kruskal_mst_reachable` log-log runtime slope: **$1.10 \pm 0.15$** ($R^2 \ge 0.97$), finishing $V = 3900, E = 11700$ in **$0.016\text{ s} \pm 35\%$**.
   - `prim_mst_reachable` log-log runtime slope: **$1.15 \pm 0.15$** ($R^2 \ge 0.97$), finishing $V = 3900, E = 11700$ in **$0.032\text{ s} \pm 35\%$**.
 - **Reasoning:** Python's Timsort sorts $E$ edge references in C once, followed by near-$O(1)$ path-compressed Union-Find operations, whereas Prim's pure-Python binary heap performs up to $2E$ sift-up/sift-down tuple swaps.
+
+---
+
+## Post-Run Outcomes & Error Analysis (Recorded After Execution)
+
+**Execution Timestamp:** 2026-11-28 22:38 PKT  
+**Benchmark Artifact:** `results/results.csv` (75 rows across Modules A–F) & `results/plots/*.png`
+
+### Summary Comparison Table (Predicted vs. Observed)
+
+| Module | Algorithm | Predicted Slope | Observed Slope [95% CI] | $R^2$ | Predicted Max-Size Time | Observed Max-Size Time | Verdict & Explanation |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **A** | `knapsack_dp` | $1.95 \pm 0.20$ | **2.018** [1.984, 2.052] | 0.9999 | $0.35\text{ s} \pm 35\%$ | **6.331 s** ($n=1950$) | **Slope Hit / Constant Higher:** Exact $O(nW)=O(n^2)$ scaling confirmed ($R^2=0.9999$), though Python `bytearray` inner-loop indexing cost $\sim 18\times$ more per cell than C-level estimates. |
+| **A** | `knapsack_greedy_ratio` | $1.05 \pm 0.15$ | **0.992** [0.629, 1.355] | 0.9618 | $< 0.008\text{ s}$ | **0.0175 s** ($n=1950$) | **Confirmed ($361\times$ faster):** Near-linear scaling; `functools.cmp_to_key` Python callback overhead added $\sim 9\text{ ms}$ at $n=1950$. |
+| **B** | `dijkstra_heap_and_bfs` | $1.12 \pm 0.15$ | **1.153** [1.132, 1.174] | 0.9999 | $0.035\text{ s} \pm 35\%$ | **0.0914 s** ($V=3900$) | **Slope Hit:** Clean $O((V+E)\log V)$ growth ($R^2=0.9999$). |
+| **B** | `bellman_ford_route` | $1.85 \pm 0.25$ | **1.141** [1.060, 1.221] | 0.9985 | $0.45\text{ s} \pm 40\%$ | **0.0948 s** ($V=3900$) | **Notable Miss (Early-Exit Effect):** On uniform random positive edge weights ($E=3V$), shortest-path hop depth stays $O(\log V)$, so early-exit Bellman-Ford terminated in only 4–6 passes instead of $V-1$ passes. On adversarial high-diameter chains (e.g., Tier L `1-42` in `test_campaign.py`), Bellman-Ford degrades toward $\Theta(VE)$. |
+| **C** | `schedule_max_value_dp_bsearch` | $1.08 \pm 0.15$ | **1.209** [1.105, 1.314] | 0.9978 | $0.015\text{ s} \pm 35\%$ | **0.0172 s** ($n=3900$) | **Exact Hit:** Both slope and runtime ($17.18\text{ ms}$) landed inside our pre-run tolerance window. |
+| **C** | `schedule_value_greedy_baseline` | $1.45 \pm 0.30$ | **1.622** [1.199, 2.045] | 0.9803 | $0.045\text{ s} \pm 40\%$ | **0.0363 s** ($n=3900$) | **Exact Hit:** Pairwise overlap checks pushed slope to $1.622$ ($2.1\times$ slower than DP while losing $>50\%$ value). |
+| **D** | `release_alarms_max_heap` | $1.10 \pm 0.15$ | **1.157** [1.095, 1.219] | 0.9992 | $0.030\text{ s} \pm 35\%$ | **0.0897 s** ($n=7800$) | **Slope Hit:** Clean $O(n \log n)$ heap scaling under continuous backlog growth. |
+| **D** | `release_alarms_linear_scan` | $1.98 \pm 0.15$ | **1.976** [1.909, 2.042] | 0.9997 | $1.60\text{ s} \pm 35\%$ | **4.869 s** ($n=7800$) | **Slope Hit ($54.3\times$ slower):** Quadratic $\Theta(n^2)$ backlog scan confirmed to 3 significant digits ($1.976$ vs $1.98$). |
+| **E1** | `kmp_search_overlapping` | $1.02 \pm 0.12$ | **1.013** [0.977, 1.049] | 0.9996 | $0.018\text{ s} \pm 35\%$ | **0.0362 s** ($m=78000$) | **Slope Hit ($9.7\times$ faster):** Strictly linear $O(m+p)$ scan immune to near-miss backtracking. |
+| **E1** | `naive_search_overlapping` | $1.02 \pm 0.12$ | **0.987** [0.962, 1.013] | 0.9998 | $0.38\text{ s} \pm 35\%$ | **0.3493 s** ($m=78000$) | **Exact Hit:** Both slope ($0.987$) and runtime ($349.34\text{ ms}$) matched pre-run prediction within $8\%$. |
+| **E2** | `edit_distance_dp` | $1.98 \pm 0.15$ | **2.025** [1.958, 2.092] | 0.9997 | $0.14\text{ s} \pm 35\%$ | **0.2142 s** ($a=b=640$) | **Slope Hit:** Clean $\Theta(ab)$ DP scaling across all 5 sizes without stack limits. |
+| **E2** | `edit_distance_memoized` | $1.98 \pm 0.15$ | **2.068** [2.041, 2.095] | 1.0000 | $0.45\text{ s} \pm 35\%$ | **FAIL** at $a=b=640$ | **Baseline Failure Mode:** Exceeded Python's default recursion depth ($1000$) at $a=b=640$ (`RecursionError`), proving bottom-up DP's structural reliability. |
+| **F** | `kruskal_mst_reachable` | $1.10 \pm 0.15$ | **1.113** [1.043, 1.183] | 0.9988 | $0.016\text{ s} \pm 35\%$ | **0.0449 s** ($V=3900$) | **Slope Hit ($3.6\times$ faster):** Timsort + path-compressed Union-Find outperformed pure-Python binary heap Prim ($163.76\text{ ms}$). |
+| **F** | `prim_mst_reachable` | $1.15 \pm 0.15$ | **1.190** [1.136, 1.243] | 0.9994 | $0.032\text{ s} \pm 35\%$ | **0.1638 s** ($V=3900$) | **Slope Hit:** Higher constant factor due to custom Python binary heap tuple sift operations. |
