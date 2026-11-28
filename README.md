@@ -1,71 +1,67 @@
-# 24I-0048-A_24I-2550-A_24I-0111-A
-# LIFELINE Group 37 — Phase 1
+# LIFELINE — Algorithmic Relief-Command Engine (Group 37)
 
-Synthetic dataset generator and validator for the LIFELINE Phase 1 project.
+**Course:** Design and Analysis of Algorithms (Phase 2)  
+**Group Members:** `24I-0048-A` (Humna Wasim Janjua), `24I-2550-A` (Aima Naveed), `24I-0111-A` (Raheen Adeeb)  
+**Group Seed (`s`):** `37`  
 
-## Group members
-|---|---|---|
-| Humna Wasim | 24I-0048 | A |
-| Aima Naveed | 24I-2550 | A |
-| Raheen Adeeb | 24I-0111 | A |
+---
 
-## Requirements
+## 1. Repository Structure
 
-- Python 3
-- `openpyxl`
+```text
+24I-0048-A_24I-2550-A_24I-0111-A/
+├── data/
+│   ├── master/dataset/          # Official Master Dataset (20 CSVs + manifest.json + sha256)
+│   └── phase1/                  # Phase 1 generator, validator, cases.xlsx, approach.md
+├── proposal/
+│   └── proposal.pdf             # Phase 2 Algorithm Selection Proposal
+├── src/
+│   ├── __init__.py
+│   ├── loader.py                # SHA-256 manifest verifier & MasterDataset CSV loader
+│   ├── sampler.py               # Deterministic seed-37 sampler, pooler & synthetic graph builder
+│   ├── validator.py             # Input & output contract/invariant checks + exact integer math
+│   ├── modules/
+│   │   ├── mod_a_inventory.py   # Module A: 0/1 Knapsack DP (primary) vs Exact-Ratio Greedy (baseline)
+│   │   ├── mod_b_routing.py     # Module B: Binary Min-Heap Dijkstra + BFS vs Bellman-Ford
+│   │   ├── mod_c_scheduling.py  # Module C: Weighted Interval DP + BSearch & Earliest-Finish Greedy
+│   │   ├── mod_d_queue.py       # Module D: Custom Binary Max-Heap vs Linear Scan
+│   │   ├── mod_e_radio.py       # Module E: KMP, Wagner-Fischer DP (edit script), Huffman Min-Heap
+│   │   └── mod_f_network.py     # Module F: Kruskal MST (Union-Find) vs Prim MST (Min-Heap)
+│   ├── campaign.py              # 7-Day Campaign Coordinator (events, wave closures, window blackouts)
+│   ├── cli.py                   # Single documented CLI entry point & Tactical Command HUD
+│   ├── benchmark.py             # Controlled scaling harness (1 warm-up + median/IQR of 5 runs)
+│   ├── ui.py                    # +10 Bonus Interactive Tactical Web HUD (SVG network + Gantt)
+│   └── build_report.py          # Compiles publication-grade report.pdf with embedded plots & UI
+├── tests/
+│   ├── test_unit.py             # Normal, boundary, malformed, and Tier X trap cases
+│   ├── test_reference.py        # Tier S claims.csv & independent brute-force oracle verification
+│   ├── test_invariants.py       # Output invariant & edit-script/prefix-free contract tests
+│   ├── test_campaign.py         # End-to-end 7-day campaign integration tests
+│   └── test_fault_injection.py  # 4 deliberate fault-injection verification tests
+├── results/
+│   ├── results.csv              # 75 benchmark measurements across Modules A–F
+│   ├── plots/                   # 7 log-log runtime & operation-count regression plots
+│   └── sample_outputs/          # Saved 7-day campaign logs (campaign_suite_seed37.txt)
+├── prediction_log.md            # Pre-run quantitative predictions & post-run error analysis
+├── report.pdf                   # Final Phase 2 Technical Report
+├── requirements.txt
+└── README.md
 
-Install the dependency from the project root:
+---
 
-```powershell
-python -m pip install -r requirements.txt
-```
+## 2. Environment Setup & Reproduction
 
-## Generate the workbook
+```cmd
+conda create -n lifeline python=3.11 -y
+conda activate lifeline
+pip install -r requirements.txt
 
-From the project root, run:
+---
 
-```powershell
-python generator\generate_dataset.py --seed 37 --output output\cases.xlsx
-```
+python -m src.cli --master-dir data/master/dataset --seed 37
 
-This generates `output/cases.xlsx`, a workbook with 20 sheets and exactly 50 cases: 20 Small, 20 Medium, 6 Large, and 4 trap cases. The generator uses seed 37 to make the output reproducible.
+python -m pytest -v
 
-## Validate the workbook
+python -m src.benchmark
 
-Run the validator:
-
-```powershell
-python validator\validate_dataset.py output\cases.xlsx
-```
-
-Run the valid-workbook and broken-copy tests:
-
-```powershell
-python validator\tests\test_validator.py --input output\cases.xlsx
-```
-
-Or run both checks together and save the combined report to `validation_report.txt` and `reports\validation_report.txt`:
-
-```powershell
-python validator\run_validation.py --input output\cases.xlsx
-```
-
-The test script creates two intentionally corrupted workbooks in `validator\tests\`. It checks that the valid workbook passes and that both broken copies are rejected with at least five reported issues each.
-
-## Project files
-
-- `generator/generate_dataset.py` — deterministic workbook generator.
-- `generator/README.md` — generator instructions and exact command.
-- `output/cases.xlsx` — generated dataset.
-- `validator/validate_dataset.py` — workbook validator.
-- `validator/tests/` — broken-copy creator, test runner, and broken test workbooks.
-- `validation_report.txt` — combined validation and broken-copy test report.
-- `approach.md` — story-to-data approach, planted objects, trap cases, and design decisions.
-- `reports/proposal.pdf` — two-page algorithm proposal and work-division table.
-- `members.txt` — group member details.
-- `repository.txt` — repository URL.
-
-## Validation status
-
-The current generated workbook passed the project validator, and both deliberately corrupted workbooks were rejected by the broken-copy tests. Review the assignment requirements and the proposal’s provisional work-division table with all group members before submitting.
-
+python -m src.ui --master-dir data/master/dataset --port 8737
